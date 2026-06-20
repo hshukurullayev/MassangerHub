@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: messenger
+    env: python
+    buildCommand: pip install -r requirements.txt && python manage.py migrate
+    startCommand: daphne -b 0.0.0.0 -p $PORT messenger.asgi:application
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com,http://127.0.0.1:8001"

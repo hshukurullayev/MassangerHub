@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messenger - {{ other_user.username }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --nav-bg: #1a1a2e;
+            --text: #1a1a2e;
+            --text-secondary: #888;
+            --border: #e0e0e0;
+            --primary: #667eea;
+            --primary-hover: #5a6fd6;
+            --msg-received: #ffffff;
+            --msg-received-text: #333;
+            --chat-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            --nav-secondary: rgba(255,255,255,0.5);
+        }
+        [data-theme="dark"] {
+            --bg: #0f0f1a;
+            --surface: #1a1a2e;
+            --nav-bg: #0d0d1a;
+            --text: #e0e0e0;
+            --text-secondary: #999;
+            --border: #2a2a3e;
+            --primary: #667eea;
+            --primary-hover: #7a8fef;
+            --msg-received: #252540;
+            --msg-received-text: #e0e0e0;
+            --chat-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            --nav-secondary: rgba(255,255,255,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); height: 100vh; display: flex; flex-direction: column; transition: background 0.3s, color 0.3s; color: var(--text); }
+        nav { background: var(--nav-bg); padding: 0 40px; display: flex; justify-content: space-between; align-items: center; height: 60px; flex-shrink: 0; }
+        nav .nav-left { display: flex; align-items: center; gap: 12px; }
+        nav .nav-left .back { color: var(--nav-secondary); text-decoration: none; font-size: 20px; transition: color 0.2s; }
+        nav .nav-left .back:hover { color: white; }
+        nav .nav-left .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+        nav .nav-left .name { color: white; font-size: 16px; font-weight: 600; }
+        nav .nav-left .status { color: var(--nav-secondary); font-size: 12px; }
+        nav .nav-right { display: flex; align-items: center; gap: 12px; }
+        nav .nav-right .my-name { color: var(--nav-secondary); font-size: 13px; }
+        nav .nav-right .my-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+        nav .nav-right .logout { color: var(--nav-secondary); text-decoration: none; font-size: 12px; padding: 4px 10px; border: 1px solid rgba(255,255,255,0.15); border-radius: 5px; transition: all 0.2s; }
+        nav .nav-right .logout:hover { color: white; border-color: rgba(255,255,255,0.3); }
+        .theme-btn { background: none; border: none; color: var(--nav-secondary); font-size: 16px; cursor: pointer; padding: 4px; border-radius: 4px; transition: all 0.2s; }
+        .theme-btn:hover { color: white; background: rgba(255,255,255,0.08); }
+        .messages { flex: 1; max-width: 720px; width: 100%; margin: 0 auto; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
+        .message { display: flex; }
+        .message.sent { justify-content: flex-end; }
+        .message.received { justify-content: flex-start; }
+        .message .bubble { max-width: 70%; padding: 10px 16px; border-radius: 16px; font-size: 14px; line-height: 1.45; word-break: break-word; }
+        .message.sent .bubble { background: var(--primary); color: white; border-bottom-right-radius: 4px; }
+        .message.received .bubble { background: var(--msg-received); color: var(--msg-received-text); border-bottom-left-radius: 4px; box-shadow: var(--chat-shadow); }
+        .input-area { background: var(--surface); border-top: 1px solid var(--border); padding: 16px 24px; flex-shrink: 0; transition: background 0.3s, border-color 0.3s; }
+        .input-inner { max-width: 720px; margin: 0 auto; display: flex; gap: 12px; }
+        .input-inner input { flex: 1; padding: 12px 18px; border: 2px solid var(--border); border-radius: 24px; font-size: 14px; font-family: inherit; background: var(--surface); color: var(--text); outline: none; transition: border-color 0.2s, background 0.3s, color 0.3s; }
+        .input-inner input:focus { border-color: var(--primary); }
+        .input-inner button { width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: white; border: none; cursor: pointer; font-size: 18px; transition: background 0.2s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .input-inner button:hover { background: var(--primary-hover); }
+        .empty-chat { text-align: center; padding: 60px 20px; color: var(--text-secondary); font-size: 14px; }
+        .empty-chat .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-left">
+            <a href="{% url 'users' %}" class="back">←</a>
+            <div class="avatar">{{ other_user.username|first|upper }}</div>
+            <div>
+                <div class="name">{{ other_user.username }}</div>
+                <div class="status" id="chat-status">offline</div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+            <span class="my-name">{{ user.username }}</span>
+            <div class="my-avatar">{{ user.username|first|upper }}</div>
+            <a href="{% url 'logout' %}" class="logout">Logout</a>
+        </div>
+    </nav>
+    <div class="messages" id="messages">
+        {% if chat_messages %}
+        {% for msg in chat_messages %}
+        <div class="message {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
+            <div class="bubble">{{ msg.content }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-chat" id="empty-state">
+            <div class="icon">💬</div>
+            <p>No messages yet. Say hello!</p>
+        </div>
+        {% endif %}
+    </div>
+    <div class="input-area">
+        <div class="input-inner">
+            <input type="text" id="message-input" placeholder="Type a message..." autofocus>
+            <button onclick="sendMessage()" title="Send">→</button>
+        </div>
+    </div>
+    <script>
+        var currentUser = '{{ request.user.username }}';
+        var msgCounter = 0;
+        var ws;
+        var reconnectTimer;
+
+        function getTheme() { return localStorage.getItem('theme') || 'light'; }
+        function setTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('theme', t); document.getElementById('theme-btn').textContent = t === 'dark' ? '☀️' : '🌙'; }
+        function toggleTheme() { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); }
+        setTheme(getTheme());
+
+        function addMessage(sender, text, isSent) {
+            var empty = document.getElementById('empty-state');
+            if (empty) empty.remove();
+            var div = document.createElement('div');
+            div.className = 'message ' + (isSent ? 'sent' : 'received');
+            div.innerHTML = '<div class="bubble">' + escapeHtml(text) + '</div>';
+            document.getElementById('messages').appendChild(div);
+            scrollBottom();
+        }
+
+        function connect() {
+            ws = new WebSocket('ws://' + window.location.host + '/ws/chat/{{ other_user.username }}/');
+            ws.onopen = function() {
+                document.getElementById('message-input').disabled = false;
+            };
+            ws.onmessage = function(e) {
+                var data = JSON.parse(e.data);
+                if (data.type === 'chat_message') {
+                    var isSent = (data.sender === currentUser);
+                    addMessage(data.sender, data.message, isSent);
+                } else if (data.type === 'user_online') {
+                    document.getElementById('chat-status').textContent = 'online';
+                } else if (data.type === 'user_offline') {
+                    document.getElementById('chat-status').textContent = 'offline';
+                }
+            };
+            ws.onclose = function() {
+                document.getElementById('message-input').disabled = true;
+                reconnectTimer = setTimeout(connect, 2000);
+            };
+            ws.onerror = function() { ws.close(); };
+        }
+
+        function sendMessage() {
+            var input = document.getElementById('message-input');
+            var text = input.value.trim();
+            if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+            addMessage(currentUser, text, true);
+            ws.send(JSON.stringify({ message: text }));
+            input.value = '';
+        }
+
+        document.getElementById('message-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function escapeHtml(text) {
+            var d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        function scrollBottom() {
+            var el = document.getElementById('messages');
+            el.scrollTop = el.scrollHeight;
+        }
+
+        connect();
+        scrollBottom();
+    </script>
+</body>
+</html>

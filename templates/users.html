@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messenger - Users</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --nav-bg: #1a1a2e;
+            --text: #1a1a2e;
+            --text-secondary: #888;
+            --border: #e0e0e0;
+            --primary: #667eea;
+            --primary-hover: #5a6fd6;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        [data-theme="dark"] {
+            --bg: #0f0f1a;
+            --surface: #1a1a2e;
+            --nav-bg: #0d0d1a;
+            --text: #e0e0e0;
+            --text-secondary: #999;
+            --border: #2a2a3e;
+            --primary: #667eea;
+            --primary-hover: #7a8fef;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; transition: background 0.3s, color 0.3s; color: var(--text); }
+        nav { background: var(--nav-bg); padding: 0 40px; display: flex; justify-content: space-between; align-items: center; height: 60px; }
+        nav .brand { color: white; font-size: 22px; font-weight: 700; text-decoration: none; }
+        nav .brand span { color: var(--primary); }
+        nav .nav-right { display: flex; align-items: center; gap: 12px; }
+        nav .nav-right .user-info { display: flex; align-items: center; gap: 10px; }
+        nav .nav-right .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+        nav .nav-right .username { color: rgba(255,255,255,0.8); font-size: 14px; }
+        nav .nav-right a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 13px; padding: 6px 12px; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; transition: all 0.2s; }
+        nav .nav-right a:hover { color: white; border-color: rgba(255,255,255,0.3); }
+        .theme-btn { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 18px; cursor: pointer; padding: 6px; border-radius: 6px; transition: all 0.2s; }
+        .theme-btn:hover { color: white; background: rgba(255,255,255,0.08); }
+        .main { flex: 1; max-width: 720px; width: 100%; margin: 0 auto; padding: 32px 20px; }
+        .page-title { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+        .page-subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
+        .user-card { background: var(--surface); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--card-shadow); transition: box-shadow 0.2s, background 0.3s; }
+        .user-card:hover { box-shadow: var(--card-shadow-hover); }
+        .user-left { display: flex; align-items: center; gap: 14px; }
+        .user-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; }
+        .user-info .name { font-weight: 600; font-size: 15px; }
+        .user-info .status-text { font-size: 13px; margin-top: 3px; }
+        .user-info .status-text.online { color: #2e7d32; }
+        [data-theme="dark"] .user-info .status-text.online { color: #4caf50; }
+        .user-info .status-text.offline { color: var(--text-secondary); }
+        .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+        .status-dot.online { background: #4caf50; }
+        .status-dot.offline { background: #999; }
+        .btn-chat { padding: 8px 20px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+        .btn-chat:hover { background: var(--primary-hover); }
+        .empty { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+        .empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+        .empty p { font-size: 15px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'users' %}" class="brand"><span>M</span>essenger</a>
+        <div class="nav-right">
+            <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+            <div class="user-info">
+                <div class="avatar">{{ user.username|first|upper }}</div>
+                <span class="username">{{ user.username }}</span>
+            </div>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+    <div class="main">
+        <div class="page-title">Users</div>
+        <div class="page-subtitle">Select a user to start chatting</div>
+        {% for u in users %}
+        <div class="user-card" id="user-{{ u.username }}">
+            <div class="user-left">
+                <div class="user-avatar">{{ u.username|first|upper }}</div>
+                <div class="user-info">
+                    <div class="name">{{ u.username }}</div>
+                    <div class="status-text offline" id="status-{{ u.username }}">
+                        <span class="status-dot offline" id="dot-{{ u.username }}"></span> Offline
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'chat' u.username %}" class="btn-chat">Chat</a>
+        </div>
+        {% empty %}
+        <div class="empty">
+            <div class="icon">💬</div>
+            <p>No other users found.<br>Share this app so your friends can join!</p>
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+        function getTheme() { return localStorage.getItem('theme') || 'light'; }
+        function setTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('theme', t); document.getElementById('theme-btn').textContent = t === 'dark' ? '☀️' : '🌙'; }
+        function toggleTheme() { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); }
+        setTheme(getTheme());
+        let ws;
+        function connect() {
+            ws = new WebSocket('ws://' + window.location.host + '/ws/online/');
+            ws.onmessage = function(e) {
+                let data = JSON.parse(e.data);
+                let dot = document.getElementById('dot-' + data.username);
+                let status = document.getElementById('status-' + data.username);
+                if (!dot || !status) return;
+                if (data.type === 'user_online') {
+                    dot.className = 'status-dot online';
+                    status.className = 'status-text online';
+                    status.innerHTML = '<span class="status-dot online"></span> Online';
+                } else if (data.type === 'user_offline') {
+                    dot.className = 'status-dot offline';
+                    status.className = 'status-text offline';
+                    status.innerHTML = '<span class="status-dot offline"></span> Offline';
+                }
+            };
+            ws.onclose = function() { setTimeout(connect, 2000); };
+            ws.onerror = function() { ws.close(); };
+        }
+        connect();
+    </script>
+</body>
+</html>

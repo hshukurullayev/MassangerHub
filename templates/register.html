@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messenger - Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --nav-bg: #1a1a2e;
+            --text: #1a1a2e;
+            --text-secondary: #888;
+            --border: #e0e0e0;
+            --primary: #667eea;
+            --primary-hover: #5a6fd6;
+            --error-bg: #fdf0ef;
+            --error-text: #e74c3c;
+            --card-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        [data-theme="dark"] {
+            --bg: #0f0f1a;
+            --surface: #1a1a2e;
+            --nav-bg: #0d0d1a;
+            --text: #e0e0e0;
+            --text-secondary: #999;
+            --border: #2a2a3e;
+            --primary: #667eea;
+            --primary-hover: #7a8fef;
+            --error-bg: #2d1b1b;
+            --error-text: #ff6b6b;
+            --card-shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; transition: background 0.3s, color 0.3s; color: var(--text); }
+        nav { background: var(--nav-bg); padding: 0 40px; display: flex; justify-content: space-between; align-items: center; height: 60px; }
+        nav .brand { color: white; font-size: 22px; font-weight: 700; text-decoration: none; }
+        nav .brand span { color: var(--primary); }
+        nav .nav-links { display: flex; align-items: center; gap: 8px; }
+        nav .nav-links a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 16px; border-radius: 6px; transition: all 0.2s; }
+        nav .nav-links a:hover { color: white; background: rgba(255,255,255,0.08); }
+        nav .nav-links a.active { color: white; background: var(--primary); }
+        .theme-btn { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 18px; cursor: pointer; padding: 6px; border-radius: 6px; transition: all 0.2s; margin-left: 4px; }
+        .theme-btn:hover { color: white; background: rgba(255,255,255,0.08); }
+        .main { flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px; }
+        .card { background: var(--surface); width: 400px; border-radius: 12px; box-shadow: var(--card-shadow); overflow: hidden; transition: background 0.3s, box-shadow 0.3s; }
+        .card-header { background: var(--nav-bg); color: white; padding: 28px 32px; text-align: center; }
+        .card-header h1 { font-size: 22px; font-weight: 600; }
+        .card-header h1 span { color: var(--primary); }
+        .card-header p { color: rgba(255,255,255,0.5); font-size: 14px; margin-top: 6px; }
+        .card-body { padding: 32px; }
+        .field { margin-bottom: 20px; }
+        .field label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .field input { width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; background: var(--surface); color: var(--text); outline: none; transition: border-color 0.2s; }
+        .field input:focus { border-color: var(--primary); }
+        .field input.error { border-color: var(--error-text); }
+        .field .error-text { color: var(--error-text); font-size: 12px; margin-top: 4px; }
+        .pw-wrap { position: relative; }
+        .pw-wrap input { padding-right: 40px; }
+        .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 18px; color: #999; padding: 4px; line-height: 1; }
+        .error-msg { background: var(--error-bg); color: var(--error-text); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; text-align: center; }
+        .btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.2s; }
+        .btn:hover { background: var(--primary-hover); }
+        .card-footer { text-align: center; padding: 0 32px 32px; font-size: 14px; color: var(--text-secondary); }
+        .card-footer a { color: var(--primary); text-decoration: none; font-weight: 500; }
+        .card-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'login' %}" class="brand"><span>M</span>essenger</a>
+        <div class="nav-links">
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}" class="active">Register</a>
+            <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+        </div>
+    </nav>
+    <div class="main">
+        <div class="card">
+            <div class="card-header">
+                <h1>Join <span>Messenger</span></h1>
+                <p>Create your account</p>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="error-msg">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+                    <div class="field">
+                        <label>Username</label>
+                        <input type="text" name="username" value="{{ form.username.value|default:'' }}" required class="{% if form.username.errors %}error{% endif %}">
+                        {% for e in form.username.errors %}<div class="error-text">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label>Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" name="password" id="pw1" required class="{% if form.password.errors %}error{% endif %}">
+                            <button type="button" class="pw-toggle" onclick="togglePw('pw1','pw1-toggle')" id="pw1-toggle">👁️</button>
+                        </div>
+                        {% for e in form.password.errors %}<div class="error-text">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label>Confirm Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" name="confirm_password" id="pw2" required class="{% if form.confirm_password.errors %}error{% endif %}">
+                            <button type="button" class="pw-toggle" onclick="togglePw('pw2','pw2-toggle')" id="pw2-toggle">👁️</button>
+                        </div>
+                        {% for e in form.confirm_password.errors %}<div class="error-text">{{ e }}</div>{% endfor %}
+                    </div>
+                    <button type="submit" class="btn">Create Account</button>
+                </form>
+            </div>
+            <div class="card-footer">
+                Already have an account? <a href="{% url 'login' %}">Sign in</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        function togglePw(inpId, btnId) {
+            var inp = document.getElementById(inpId);
+            var btn = document.getElementById(btnId);
+            if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+            else { inp.type = 'password'; btn.textContent = '👁️'; }
+        }
+        function getTheme() { return localStorage.getItem('theme') || 'light'; }
+        function setTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('theme', t); document.getElementById('theme-btn').textContent = t === 'dark' ? '☀️' : '🌙'; }
+        function toggleTheme() { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); }
+        setTheme(getTheme());
+    </script>
+</body>
+</html>
